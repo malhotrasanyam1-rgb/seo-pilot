@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+out/
+*-report/
+secrets/
+*.json.key
+service-account*.json
+.env
+seo-pilot.local.json

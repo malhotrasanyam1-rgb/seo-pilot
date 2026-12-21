@@ -1,0 +1,17 @@
+[project]
+name = "seo-pilot"
+version = "0.1.0"
+description = "Helper scripts for the seo-pilot Claude Code plugin"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["requests>=2.31", "beautifulsoup4>=4.12", "lxml>=5.0", "openpyxl>=3.1", "google-auth>=2.29"]
+
+[project.scripts]
+seo-pilot = "seo_pilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]

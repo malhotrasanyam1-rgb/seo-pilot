@@ -1,0 +1,71 @@
+# Weekly (Monday) and monthly (1st) SEO runs in the cloud.
+# Setup: docs/scheduling.md. Needs repository secrets (GOOGLE_SERVICE_ACCOUNT_JSON, ...) and the
+# repository variable SEO_PILOT_CONFIG_JSON (your seo-pilot.config.json content).
+name: scheduled-seo
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC: weekly report + monitor
+    - cron: "0 6 1 * *"   # 1st of the month 06:00 UTC: monthly report
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run now: weekly, monthly or all"
+        required: false
+        default: "weekly"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-seo
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: ${{ vars.SEO_PILOT_CONFIG_JSON != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Write config from repository variable
+        env:
+          CONFIG: ${{ vars.SEO_PILOT_CONFIG_JSON }}
+        run: printf '%s' "$CONFIG" > seo-pilot.config.json
+      - name: Restore snapshots
+        uses: actions/cache/restore@v4
+        with:
+          path: .seo-pilot
+          key: seo-pilot-state-${{ github.run_id }}
+          restore-keys: seo-pilot-state-
+      - name: Run scheduled jobs
+        env:
+          PYTHONPATH: scripts
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          SEO_PILOT_SMTP_URL: ${{ secrets.SEO_PILOT_SMTP_URL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python -m seo_pilot scheduled --force "${{ inputs.force }}"
+          else
+            python -m seo_pilot scheduled
+          fi
+      - name: Save snapshots
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .seo-pilot
+          key: seo-pilot-state-${{ github.run_id }}
+      - name: Upload Excel reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-reports-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 90

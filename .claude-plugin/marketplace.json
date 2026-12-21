@@ -1,0 +1,12 @@
+{
+  "name": "seo-pilot",
+  "owner": { "name": "Rakshit", "url": "https://github.com/malhotrasanyam1-rgb" },
+  "plugins": [
+    {
+      "name": "seo-pilot",
+      "source": "./",
+      "description": "Free-data-first SEO toolkit for Claude Code with Google Sheets + Excel reporting.",
+      "version": "0.1.0"
+    }
+  ]
+}

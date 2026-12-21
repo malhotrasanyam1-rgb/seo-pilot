@@ -1,0 +1,22 @@
+{
+  "site_url": "https://www.example.com/",
+  "gsc_property": "sc-domain:example.com",
+  "ga4_property_id": "123456789",
+  "spreadsheet_id": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+  "excel_dir": "reports",
+  "business_name": "Example Plumbing",
+  "business_type": "local business",
+  "audience": "Homeowners in Leeds with urgent plumbing problems",
+  "brand_voice": "Plain, calm, practical. Short sentences. No jargon.",
+  "country": "GB",
+  "language": "en",
+  "money_pages": ["https://www.example.com/services/emergency-plumber/", "https://www.example.com/services/drain-cleaning/"],
+  "competitors": ["rival-plumbing.co.uk", "another-rival.com"],
+  "authors": [
+    {"name": "Jo Smith", "bio": "Gas Safe registered plumber with 20 years in Leeds", "credentials": "Gas Safe #123456",
+     "url": "https://www.example.com/team/jo-smith/", "same_as": ["https://www.linkedin.com/in/example"]}
+  ],
+  "ymyl": false,
+  "dataforseo_monthly_cap_usd": 0,
+  "alert_email": "you@example.com"
+}
