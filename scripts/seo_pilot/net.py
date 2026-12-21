@@ -24,11 +24,20 @@ def check_public_url(url: str) -> None:
     try:
         infos = socket.getaddrinfo(parsed.hostname, None)
     except socket.gaierror as exc:
+        # Behind an outbound HTTPS proxy (common in cloud sandboxes) DNS is resolved by the proxy,
+        # which cannot reach this machine's private network, so the request is safe to send.
+        if _proxy_for(parsed.scheme):
+            return
         raise BlockedURL(f"Cannot resolve {parsed.hostname}") from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
             raise BlockedURL(f"{parsed.hostname} resolves to a non-public address")
+
+
+def _proxy_for(scheme: str) -> str:
+    import os
+    return os.environ.get(f"{scheme.upper()}_PROXY") or os.environ.get(f"{scheme}_proxy") or ""
 
 
 def session() -> requests.Session:

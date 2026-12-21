@@ -70,3 +70,14 @@ def test_orphans_skipped_when_crawl_cut_off():
     pages = {ROOT: make_page(ROOT, HOME, depth=0)}
     issues = audit.run_checks(pages, sitemap=["https://example.com/orphan/"], crawl_complete=False)
     assert "orphan" not in {i.rule for i in issues}
+
+
+def test_unresolvable_host_allowed_only_behind_proxy(monkeypatch):
+    import pytest
+    from seo_pilot import net
+    monkeypatch.delenv("HTTPS_PROXY", raising=False)
+    monkeypatch.delenv("https_proxy", raising=False)
+    with pytest.raises(net.BlockedURL):
+        net.check_public_url("https://no-such-host.invalid/")
+    monkeypatch.setenv("HTTPS_PROXY", "http://proxy:3128")
+    net.check_public_url("https://no-such-host.invalid/")

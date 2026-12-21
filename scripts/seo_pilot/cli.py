@@ -96,6 +96,10 @@ def cmd_audit(args) -> int:
         except Exception as exc:
             print(f"Search Console skipped: {exc}", file=sys.stderr)
     pages = crawler.crawl(cfg.site_url, max_pages=args.max_pages, seeds=sitemap[: args.max_pages])
+    root_page = pages.get(crawler.normalize(cfg.site_url))
+    if root_page is None or root_page.error or not root_page.status:
+        print(json.dumps({"error": f"Could not fetch the home page: {root_page.error if root_page else 'not crawled'}"}))
+        return 1
     complete = len(pages) < args.max_pages
     issues = audit.run_checks(pages, sitemap=sitemap, money_pages=cfg.money_pages, known_urls=known, crawl_complete=complete)
     cwv_rows = []
@@ -125,6 +129,7 @@ def cmd_audit(args) -> int:
     rep.add("Issues", rows)
     rep.add("Pages", audit.page_rows(pages))
     rep.add("Core Web Vitals", cwv_rows)
+    rep.add("Fetch errors", [{"url": u, "error": p.error} for u, p in pages.items() if p.error], columns=["url", "error"])
     schema_rows = [schema_check.check_page(p, cfg.business_type) for p in pages.values() if p.status == 200 and p.text]
     rep.add("Schema", [{**r, "findings": " | ".join(r["findings"])} for r in schema_rows])
     _print({"health_score": score, "pages": len(pages), "issues": len(rows), **publish(rep, cfg, "technical-audit", prefix="Audit ")})
