@@ -147,6 +147,8 @@ def sitemap_urls(root: str, sess=None, limit: int = 50000, guard: bool = True, r
     report = report if report is not None else {}
     report.setdefault("sitemaps", [])
     report.setdefault("errors", [])
+    report.setdefault("sitemap_counts", {})
+    report.setdefault("sitemap_of", {})
     queue = deque([urljoin(root, "/sitemap.xml"), urljoin(root, "/sitemap_index.xml")])
     try:
         rr = net.get(urljoin(root, "/robots.txt"), sess=sess, guard=guard)
@@ -177,10 +179,15 @@ def sitemap_urls(root: str, sess=None, limit: int = 50000, guard: bool = True, r
             continue
         report["sitemaps"].append(sm)
         if soup.find("sitemapindex"):
+            report.setdefault("index", sm)
             queue.extend(loc.get_text(strip=True) for loc in soup.select("sitemap > loc"))
         else:
-            urls.extend(normalize(loc.get_text(strip=True)) for loc in soup.select("url > loc"))
-    return urls[:limit]
+            found = [normalize(loc.get_text(strip=True)) for loc in soup.select("url > loc")]
+            report["sitemap_counts"][sm] = len(found)
+            for u in found:
+                report["sitemap_of"].setdefault(u, sm)
+            urls.extend(found)
+    return list(dict.fromkeys(urls))[:limit]
 
 
 def crawl_trap_reason(url: str) -> str | None:

@@ -8,7 +8,7 @@ You never have to remember commands: just say what you want in normal words and 
 - **Why:** most people don't know where to start. The guide checks the website, then tells them exactly what to do, in order, and why.
 - **When:** the first time, and any time they come back ("what's next?").
 - **How to run:** type `/seo-pilot:start`, or say "Audit my website".
-- **What you get:** a health score, a short summary, and a numbered action plan (in chat, in `reports/action-plan.md`, and in Sheets/Excel), plus answers to any question.
+- **What you get:** a site overview (sitemap, how many pages you have by type, how many were checked), a health score, a short summary, and a numbered action plan (in chat, in `reports/action-plan.md`, and in Sheets/Excel), plus answers to any question.
 - **What to look at next:** Step 1 of the plan. The guide walks through it with you, then moves to step 2.
 
 Full instructions: [skills/seo-guide/SKILL.md](../skills/seo-guide/SKILL.md)

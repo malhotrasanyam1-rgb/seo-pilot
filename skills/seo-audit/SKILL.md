@@ -27,16 +27,21 @@ description: Technical SEO audit of a whole site with fixes ranked by impact and
 2. If the site is a JavaScript app (React/Vue/Angular, little HTML in the raw page), rerun with `--render-check 20`.
 3. For the 5 most important pages that are not indexed or are noindexed, use Search Console URL Inspection
    (the monitor skill does this weekly) and include the verdict.
-4. Read the Summary tab and write the plan:
+4. Start with the **Site overview**: how many pages the site has, by type, and how many were checked. If the crawl hit
+   `--max-pages`, say so and offer a full run with a limit above the sitemap total.
+5. Read the Summary tab and write the plan:
    - health score and crawl size
    - **Fix first**: the top 10 rows by priority, grouped by issue, with the exact fix
    - quick wins (impact >= 3, effort 1)
    - anything that blocks indexing gets called out at the top
-5. Offer to fix what can be fixed in the repo (titles, metas, canonicals, alt text, redirects file) on approval.
+6. Offer to fix what can be fixed in the repo (titles, metas, canonicals, alt text, redirects file) on approval.
 
 ## Output (Sheets tabs prefixed `Audit `, plus `reports/technical-audit-<date>.xlsx`)
 | Tab | Contents |
 |---|---|
+| Site overview | sitemap found (and listed in robots.txt), total URLs in sitemaps by type (posts, pages, categories, authors...), pages checked vs the limit, sitemap coverage, pages not checked yet, pages missing from the sitemap |
+| Sitemaps | each sub-sitemap, its type, URL count and how many were checked |
+| Not checked yet / Missing from sitemap | the URL lists behind those numbers |
 | Summary | each issue type, pages affected, impact 1-5, effort 1-5, priority, fix |
 | Issues | every issue by URL, ranked by priority = impact x 2 / effort |
 | Pages | status, depth, title/meta length, H1 count, words, canonical, robots, links out, response time, schema types |

@@ -25,6 +25,7 @@ report to **Google Sheets and Excel**.
 ```
 
 The guide asks for your website, checks it (no setup, about 2-5 minutes), and gives you:
+- a **site overview**: whether you have a sitemap, how many pages your site has (posts, pages, categories...) and how many were checked (150 by default; ask for more)
 - a **health score** and the **top 3 things to fix first**, with why each one matters
 - a numbered **action plan** with do's and don'ts, saved as `reports/action-plan.md` and in Excel
 - answers to any SEO question you ask along the way
@@ -71,6 +72,7 @@ Every skill explains itself in plain words: **why** it exists, **when** to use i
 
 | Area | Checks and features | Skill |
 |---|---|---|
+| **Site inventory** | sitemap found, total pages by type, pages checked vs the limit, sitemap pages not checked, crawled pages missing from the sitemap ("Site overview" tab) | `seo-guide`, `seo-audit` |
 | **Crawling and indexing** | status codes (4xx/5xx), redirect chains and loops, links to redirects, robots.txt (missing, blocks site, no sitemap line), XML sitemap (missing, broken, non-200/redirected/noindexed/non-canonical URLs listed, indexable pages missing), noindex conflicts, canonicals (missing, pointing elsewhere or to broken pages), orphan pages, click depth, crawl traps and URL parameters, JavaScript rendering differences, Search Console indexing status | `seo-audit`, `seo-monitor` |
 | **On-page** | titles (missing, too long, too short, duplicate), meta descriptions (missing, length, duplicate), H1 (missing, multiple), heading order, thin and duplicate content, **image alt text**, **broken images**, `lang`, hreflang return links | `seo-audit` |
 | **Links** | **broken internal links**, **broken outbound links**, spammy or competitor outbound links, missing `rel="sponsored"`/`ugc`, insecure links, internal link suggestions, orphans | `seo-audit`, `seo-external-links`, `seo-internal-links` |
@@ -136,7 +138,7 @@ See [keeping current](docs/keeping-current.md).
 The skills call a small Python CLI (`scripts/seo-pilot`, which sets up its own environment on first run). You can run it yourself:
 
 ```bash
-scripts/seo-pilot quickcheck mysite.com        # no setup: audit + step-by-step plan
+scripts/seo-pilot quickcheck mysite.com [--max-pages 2000]   # no setup: site overview + audit + step-by-step plan
 scripts/seo-pilot progress [--done "<step>"]   # next step / mark a step done
 scripts/seo-pilot doctor                       # check secrets, config and Google access
 scripts/seo-pilot setup --profile profile.json

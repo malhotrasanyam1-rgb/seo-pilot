@@ -126,7 +126,10 @@ def cmd_audit(args) -> int:
             if d["js_dependent"]:
                 issues.append(audit.Issue("js_dependent", url, f"changed: {d['changed']}, +{d['word_gain']:.0%} words"))
     rows = audit.rank(issues)
+    from . import inventory
+    inv = inventory.build(cfg.site_url, site_report, sitemap, pages, args.max_pages)
     rep = Report("Technical SEO audit", cfg.site_url)
+    _add_inventory(rep, inv)
     score = audit.health_score(rows, len(pages))
     rep.add("Summary", audit.summary(rows), note=f"Health score {score}/100 across {len(pages)} crawled pages. Priority = impact x 2 / effort."
             + ("" if complete else f" Crawl stopped at --max-pages {args.max_pages}; orphan check skipped."))
@@ -136,7 +139,7 @@ def cmd_audit(args) -> int:
     rep.add("Fetch errors", [{"url": u, "error": p.error} for u, p in pages.items() if p.error], columns=["url", "error"])
     schema_rows = [schema_check.check_page(p, cfg.business_type) for p in pages.values() if p.status == 200 and p.text]
     rep.add("Schema", [{**r, "findings": " | ".join(r["findings"])} for r in schema_rows])
-    _print({"health_score": score, "pages": len(pages), "issues": len(rows), **publish(rep, cfg, "technical-audit", prefix="Audit ")})
+    _print({"site_overview": inv["summary"], "health_score": score, "pages": len(pages), "issues": len(rows), **publish(rep, cfg, "technical-audit", prefix="Audit ")})
     return 0
 
 
@@ -417,7 +420,7 @@ def _crawl_site(root: str, max_pages: int, delay: float = 0.3):
 
 def cmd_quickcheck(args) -> int:
     """No setup needed: audit a URL and produce a plain-language, step-by-step plan."""
-    from . import ai_search, audit, crawler, guide, schema_check
+    from . import ai_search, audit, crawler, guide, inventory, schema_check
     from .config import SiteConfig
     url = args.url if args.url.startswith("http") else f"https://{args.url}"
     cfg = SiteConfig(site_url=url, excel_dir=args.out)
@@ -437,7 +440,9 @@ def cmd_quickcheck(args) -> int:
     ai = ai_search.page_readiness(home, html)
     bots = ai_search.bot_access(facts.get("robots_txt", ""), cfg.site_url)
     steps = guide.plan(rows, schema_rows, ai["score"])
+    inv = inventory.build(cfg.site_url, facts, sm, pages, args.max_pages)
     rep = Report("Quick SEO check", cfg.site_url)
+    _add_inventory(rep, inv)
     rep.add("Action plan", steps, columns=["number", "stage", "step", "why", "do", "dont", "pages_affected", "example_url", "skill", "status"],
             note=f"Health score {score}/100 from {len(pages)} pages. Work top to bottom.")
     rep.add("Issues", rows).add("Pages", audit.page_rows(pages))
@@ -448,11 +453,19 @@ def cmd_quickcheck(args) -> int:
     plan_md.write_text(guide.to_markdown(cfg.site_url, score, steps))
     guide.save_progress(cfg.site_url, steps)
     blocked = [b["user_agent"] for b in bots if b["role"] == "answers" and b["blocked_paths"] != "none"]
-    _print({"site": cfg.site_url, "health_score": score, "pages_checked": len(pages), "issues": len(rows),
+    _print({"site": cfg.site_url, "site_overview": inv["summary"], "health_score": score, "pages_checked": len(pages), "issues": len(rows),
             "top_steps": [{k: s[k] for k in ("number", "step", "why", "skill")} for s in steps[:6]],
             "schema_avg_score": round(sum(r["score"] for r in schema_rows) / len(schema_rows)) if schema_rows else None,
             "ai_readiness_home": ai["score"], "ai_answer_bots_blocked": blocked, "plan": str(plan_md), **out})
     return 0
+
+
+def _add_inventory(rep, inv) -> None:
+    rep.add("Site overview", inv["overview"], columns=["item", "value", "meaning"],
+            note="How many pages the site has (from its sitemaps) and how many this run checked.")
+    rep.add("Sitemaps", inv["sitemaps"], columns=["sitemap", "type", "urls", "checked"])
+    rep.add("Not checked yet", [{"url": u} for u in inv["not_crawled"]], columns=["url"])
+    rep.add("Missing from sitemap", [{"url": u} for u in inv["not_in_sitemap"]], columns=["url"])
 
 
 def cmd_progress(args) -> int:
@@ -577,7 +590,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
     s = sub.add_parser("setup"); s.add_argument("--site"); s.add_argument("--profile"); s.set_defaults(fn=cmd_setup)
     s = sub.add_parser("report"); s.add_argument("kind", choices=["weekly", "monthly"]); s.add_argument("--date"); s.set_defaults(fn=cmd_report)
-    s = sub.add_parser("audit"); s.add_argument("--max-pages", type=int, default=500); s.add_argument("--psi-pages", type=int, default=5)
+    s = sub.add_parser("audit"); s.add_argument("--max-pages", type=int, default=500, help="how many pages to crawl (default 500)"); s.add_argument("--psi-pages", type=int, default=5)
     s.add_argument("--render-check", type=int, default=0); s.add_argument("--no-google", action="store_true")
     s.add_argument("--skip-link-check", action="store_true", help="skip checking images and outbound links"); s.set_defaults(fn=cmd_audit)
     s = sub.add_parser("schema"); s.add_argument("--url", action="append"); s.set_defaults(fn=cmd_schema)
@@ -601,7 +614,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--title", required=True); s.add_argument("--summary", required=True); s.add_argument("--details")
     s.set_defaults(fn=cmd_feedback)
     s = sub.add_parser("quickcheck", help="audit any URL with no setup and get a step-by-step plan")
-    s.add_argument("url"); s.add_argument("--max-pages", type=int, default=100); s.add_argument("--out", default="reports")
+    s.add_argument("url"); s.add_argument("--max-pages", type=int, default=150,
+        help="how many pages to check (default 150); use a number above the sitemap total to check every page"); s.add_argument("--out", default="reports")
     s.set_defaults(fn=cmd_quickcheck)
     s = sub.add_parser("progress"); s.add_argument("--done", help="mark a step done by its name"); s.set_defaults(fn=cmd_progress)
     s = sub.add_parser("competitors"); s.add_argument("--competitor", action="append"); s.add_argument("--max-pages", type=int, default=100)
