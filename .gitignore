@@ -9,3 +9,6 @@ secrets/
 service-account*.json
 .env
 seo-pilot.local.json
+.seo-pilot/
+seo-pilot.config.json
+reports/
