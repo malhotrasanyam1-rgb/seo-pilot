@@ -46,7 +46,8 @@ def test_prompt_tracker():
 def test_issue_url():
     url = feedback.issue_url("feature", "Add YouTube SEO", "body text")
     q = parse_qs(urlparse(url).query)
-    assert url.startswith("https://github.com/malhotrasanyam1-rgb/seo-pilot/issues/new?")
+    from seo_pilot.project import REPO
+    assert url.startswith(f"https://github.com/{REPO}/issues/new?")
     assert q["template"] == ["feature_request.yml"] and q["title"] == ["[Feature] Add YouTube SEO"]
     import pytest
     with pytest.raises(ValueError):

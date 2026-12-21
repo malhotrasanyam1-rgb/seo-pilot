@@ -3,6 +3,7 @@
 No SEO experience needed. Follow the steps in order; each one says what to type to Claude.
 
 ## Step 0. Install (2 minutes)
+Using the terminal, or don't have Claude Code yet? Follow the [terminal guide](terminal.md) first.
 In Claude Code (desktop, terminal or claude.ai/code):
 ```
 /plugin marketplace add malhotrasanyam1-rgb/seo-pilot

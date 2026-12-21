@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
-REPO = "malhotrasanyam1-rgb/seo-pilot"
+from .project import REPO
 TEMPLATES = {
     "feature": ("feature_request.yml", "[Feature] "),
     "bug": ("bug_report.yml", "[Bug] "),

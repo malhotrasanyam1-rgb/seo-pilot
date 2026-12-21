@@ -11,7 +11,7 @@ report to **Google Sheets and Excel**.
 
 ## Start here (2 minutes)
 
-**1. Install** in Claude Code (desktop app, terminal or claude.ai/code):
+**1. Install** in Claude Code (desktop app, terminal or claude.ai/code). New to the terminal? Follow the **[terminal guide](docs/terminal.md)**: it covers installing Claude Code on Mac, Windows and Linux, and using seo-pilot without AI.
 
 ```
 /plugin marketplace add malhotrasanyam1-rgb/seo-pilot
@@ -133,9 +133,17 @@ Full rules: [guardrails](skills/seo-write/references/guardrails.md). Passing eve
 - Missing something? Say "seo-pilot should also do X" (`seo-feedback`) or use the [issue forms](https://github.com/malhotrasanyam1-rgb/seo-pilot/issues/new/choose): feature, new skill, bug, or Google/AI update.
 See [keeping current](docs/keeping-current.md).
 
-## Command line
+## Command line (no AI needed)
 
-The skills call a small Python CLI (`scripts/seo-pilot`, which sets up its own environment on first run). You can run it yourself:
+The skills call a small Python CLI that you can also run yourself. It needs Python 3.10+ and git, and sets up its own
+environment on first run. Step-by-step for Mac, Windows and Linux: **[terminal guide](docs/terminal.md)**.
+
+```bash
+git clone https://github.com/malhotrasanyam1-rgb/seo-pilot.git && cd seo-pilot
+scripts/seo-pilot quickcheck mysite.com        # Windows: scripts\seo-pilot.cmd quickcheck mysite.com
+```
+
+All commands:
 
 ```bash
 scripts/seo-pilot quickcheck mysite.com [--max-pages 2000]   # no setup: site overview + audit + step-by-step plan
@@ -173,7 +181,7 @@ skills/<name>/          SKILL.md for each of the 20 skills; references/ loaded o
 scripts/seo-pilot       launcher (creates a venv, runs the CLI)
 scripts/seo_pilot/      Python helpers: crawler, Google APIs, Sheets/Excel output, checks, guardrails, tests, plans
 tests/                  pytest suite (no network needed)
-docs/                   getting started, skills guide, Google setup, scheduling, data sources, keeping current
+docs/                   getting started, terminal guide, skills guide, Google setup, scheduling, data sources, keeping current
 config/                 example site config (no secrets)
 .github/                CI, scheduled runs, algorithm watch, issue forms
 ```

@@ -25,7 +25,9 @@ Copy the service account email (`name@project.iam.gserviceaccount.com`):
   `GOOGLE_SERVICE_ACCOUNT_JSON` with the full JSON text.
 - **GitHub Actions**: repo Settings > Secrets and variables > Actions > New repository secret
   `GOOGLE_SERVICE_ACCOUNT_JSON`.
-- **Local**: `export GOOGLE_SERVICE_ACCOUNT_JSON="$(cat key.json)"` in your shell (never commit `key.json`).
+- **On your own computer** (terminal): `export GOOGLE_SERVICE_ACCOUNT_JSON="$(cat key.json)"` on Mac/Linux, or
+  `$env:GOOGLE_SERVICE_ACCOUNT_JSON = Get-Content -Raw key.json` in Windows PowerShell. Never commit `key.json`.
+  See [terminal guide](terminal.md) step 5.
 
 Then delete the downloaded file or keep it in a password manager.
 

@@ -8,7 +8,9 @@ from urllib.parse import urlparse
 
 import requests
 
-USER_AGENT = "seo-pilot/0.1 (+https://github.com/malhotrasanyam1-rgb/seo-pilot)"
+from .project import REPO_URL
+
+USER_AGENT = f"seo-pilot/0.3 (+{REPO_URL})"
 TIMEOUT = 20
 
 
