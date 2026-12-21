@@ -12,7 +12,9 @@ LOG = Path(__file__).resolve().parents[2] / "skills" / "seo-expert" / "reference
 
 
 def known_updates(log_text: str) -> set[str]:
-    return {m.strip() for m in re.findall(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|[^|]*\|\s*([^|]+?)\s*\|\s*$", log_text, re.M)}
+    names = re.findall(r"^\|\s*\d{4}-\d{2}-\d{2}\s*\|[^|]*\|\s*([^|]+?)\s*\|\s*$", log_text, re.M)
+    # keep only the update name: drop notes in brackets and after a colon
+    return {re.split(r"\s*[(:]", n, maxsplit=1)[0].strip() for n in names}
 
 
 def main(argv: list[str]) -> int:

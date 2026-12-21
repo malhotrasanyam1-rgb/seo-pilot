@@ -10,13 +10,22 @@ The seo-expert skill reads this file before giving advice. If `last_checked` is 
 offers to send the new entries to the repo (`seo-feedback` skill). A GitHub Action (`algorithm-watch`) also opens an
 issue in this repo when Google lists a new ranking update.
 
+## Announced, not started yet
+
+| Announced | Expected | Update |
+|---|---|---|
+| 2026-12-16 | January 2027 (no exact date given) | January 2027 core update: Google says it focuses on content evaluation including freshness, especially for longer, complex queries ([SER](https://www.seroundtable.com/google-preannounces-january-2027-core-update-42786.html)) |
+
+When it starts, move it to the table below with its real start date.
+
 ## Ranking updates (from Google's Search Status Dashboard)
 
-| Start | End (approx.) | Update |
+Start = the date Google says the rollout began (not the announcement date). End = Google's completion notice.
+
+| Start | End | Update |
 |---|---|---|
-| 2026-12-16 | announced (pre-announcement) | January 2027 core update |
 | 2026-12-08 | 2026-12-09 | December 2026 spam update |
-| 2026-11-24 | 2026-12-18 | December 2026 core update |
+| 2026-12-02 | 2026-12-18 | December 2026 core update (announced 2026-11-24; start date disclosed 2026-12-16) ([SER](https://www.seroundtable.com/google-december-2026-core-update-done-42784.html)) |
 | 2026-11-10 | 2026-11-24 | November 2026 core update |
 | 2026-09-24 | 2026-10-07 | September 2026 spam update |
 | 2026-08-18 | 2026-08-21 | August 2026 spam update |
@@ -30,7 +39,7 @@ issue in this repo when Google lists a new ranking update.
 | 2025-06-30 | 2025-07-17 | June 2025 core update |
 | 2025-03-13 | 2025-03-27 | March 2025 core update |
 
-Note: with core updates in May, November, December 2026 and January 2027 so close together, compare traffic
+Note: with core updates in May, November and December 2026 (and another due in January 2027) so close together, compare traffic
 year-over-year and against each rollout window, not just week-over-week.
 
 ## What recent core updates rewarded and demoted

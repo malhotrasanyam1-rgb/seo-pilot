@@ -60,7 +60,7 @@ def test_issue_body():
 
 def test_status_incidents_and_log():
     known = updates_watch.known_updates(updates_watch.LOG.read_text())
-    assert "May 2026 core update" in known and len(known) >= 15
+    assert {"May 2026 core update", "December 2026 core update", "January 2027 core update"} <= known and len(known) >= 15
     incidents = [{"external_desc": "May 2026 core update", "begin": "2026-05-21T00:00:00", "service_name": "Ranking"},
                  {"external_desc": "February 2027 core update", "begin": "2027-02-02T09:00:00", "service_name": "Ranking"},
                  {"external_desc": "Crawling delays", "begin": "2027-01-01", "service_name": "Crawling"}]
