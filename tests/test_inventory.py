@@ -33,3 +33,9 @@ def test_build_no_sitemap():
     inv = inventory.build("https://e.com/", {}, [], {"https://e.com/": Page(url="https://e.com/", status=200)}, 150)
     assert inv["summary"]["sitemap_found"] is False and inv["overview"][0]["value"] == "no"
     assert "whole site" in {r["item"]: r for r in inv["overview"]}["Pages checked in this run"]["meaning"]
+
+
+def test_type_counts_only_sitemap_pages():
+    crawled = {u: Page(url=u, status=200, depth=1) for u in ["https://e.com/2026/01/02/a/", "https://e.com/author/jo/page/2/"]}
+    rows = {r["item"].strip(): r for r in inventory.build("https://e.com/", REPORT, SITEMAP, crawled, 150)["overview"]}
+    assert rows["posts"]["meaning"].startswith("1 of these")

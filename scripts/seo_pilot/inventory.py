@@ -37,7 +37,7 @@ def build(site: str, report: dict, sitemap_urls: list[str], crawled: dict, max_p
     ok = {u for u, p in crawled.items() if getattr(p, "status", 0) == 200}
     crawled_set = set(crawled)
     by_type = Counter(url_type(u, report.get("sitemap_of", {}).get(u, "")) for u in sitemap_urls)
-    crawled_types = Counter(url_type(u, report.get("sitemap_of", {}).get(u, "")) for u in crawled_set)
+    crawled_types = Counter(url_type(u, report.get("sitemap_of", {}).get(u, "")) for u in crawled_set & in_map)
     not_crawled = sorted(in_map - crawled_set)
     not_in_map = sorted(u for u in ok - in_map if getattr(crawled[u], "depth", 0) != 99)
     sitemaps = report.get("sitemaps", [])
