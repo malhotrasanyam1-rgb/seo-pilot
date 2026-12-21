@@ -5,6 +5,13 @@ description: Write an SEO article that aims for the top 5. The user supplies the
 
 # Writer
 
+## In plain words
+- **Why:** this skill writes a page or article designed to compete with the current top 5, and checks it against every quality and SEO rule before you get it.
+- **When:** whenever you need a new page or article (one a week is a great rhythm).
+- **How to run:** say "Write an article for <keyword>. Here are the top 5 URLs: ...". You give the top 5; Claude does one research pass, outlines, drafts and checks.
+- **What you get:** the article, title, meta description, URL slug, schema code, link list and a pass/fail scorecard.
+- **What to look at next:** the scorecard: anything waiting on you (real author bio, first-hand photos or data) must be added before publishing.
+
 ## Inputs (ask once for anything missing)
 | Input | Required |
 |---|---|

@@ -84,7 +84,8 @@ def cmd_audit(args) -> int:
     from . import audit, crawler, schema_check
     from .google_api import pagespeed
     cfg = _cfg(args)
-    sitemap = crawler.sitemap_urls(cfg.site_url)
+    site_report: dict = {}
+    sitemap = crawler.sitemap_urls(cfg.site_url, report=site_report)
     known = list(sitemap)
     gsc_pages = []
     if not args.no_google and cfg.gsc_property:
@@ -102,6 +103,9 @@ def cmd_audit(args) -> int:
         return 1
     complete = len(pages) < args.max_pages
     issues = audit.run_checks(pages, sitemap=sitemap, money_pages=cfg.money_pages, known_urls=known, crawl_complete=complete)
+    issues += audit.site_checks(pages, sitemap, site_report, crawl_complete=complete)
+    if not args.skip_link_check:
+        issues += audit.resource_checks(pages)
     cwv_rows = []
     targets = (cfg.money_pages or []) + [r["page"] for r in sorted(gsc_pages, key=lambda r: -r["clicks"])[:5]] or [cfg.site_url]
     for url in list(dict.fromkeys(targets))[: args.psi_pages]:
@@ -403,6 +407,161 @@ def cmd_feedback(args) -> int:
     return 0
 
 
+def _crawl_site(root: str, max_pages: int, delay: float = 0.3):
+    from . import crawler
+    facts: dict = {}
+    sm = crawler.sitemap_urls(root, report=facts)
+    pages = crawler.crawl(root, max_pages=max_pages, seeds=sm[:max_pages], delay=delay)
+    return pages, sm, facts
+
+
+def cmd_quickcheck(args) -> int:
+    """No setup needed: audit a URL and produce a plain-language, step-by-step plan."""
+    from . import ai_search, audit, crawler, guide, schema_check
+    from .config import SiteConfig
+    url = args.url if args.url.startswith("http") else f"https://{args.url}"
+    cfg = SiteConfig(site_url=url, excel_dir=args.out)
+    pages, sm, facts = _crawl_site(cfg.site_url, args.max_pages)
+    root = pages.get(crawler.normalize(cfg.site_url))
+    if root is None or root.error or not root.status:
+        print(json.dumps({"error": f"Could not open {cfg.site_url}: {root.error if root else 'no response'}"}))
+        return 1
+    complete = len(pages) < args.max_pages
+    issues = audit.run_checks(pages, sitemap=sm, known_urls=sm, crawl_complete=complete)
+    issues += audit.site_checks(pages, sm, facts, crawl_complete=complete)
+    issues += audit.resource_checks(pages, max_images=100, max_outbound=100)
+    rows = audit.rank(issues)
+    score = audit.health_score(rows, len(pages))
+    schema_rows = [schema_check.check_page(p) for p in list(pages.values())[:50] if p.status == 200 and p.text]
+    home, html = crawler.fetch_page(cfg.site_url, cfg.site_url)
+    ai = ai_search.page_readiness(home, html)
+    bots = ai_search.bot_access(facts.get("robots_txt", ""), cfg.site_url)
+    steps = guide.plan(rows, schema_rows, ai["score"])
+    rep = Report("Quick SEO check", cfg.site_url)
+    rep.add("Action plan", steps, columns=["number", "stage", "step", "why", "do", "dont", "pages_affected", "example_url", "skill", "status"],
+            note=f"Health score {score}/100 from {len(pages)} pages. Work top to bottom.")
+    rep.add("Issues", rows).add("Pages", audit.page_rows(pages))
+    rep.add("Schema", [{**r, "findings": " | ".join(r["findings"])} for r in schema_rows])
+    rep.add("AI readiness", ai["checks"]).add("AI bot access", bots)
+    out = publish(rep, cfg, "quick-check")
+    plan_md = Path(args.out) / "action-plan.md"
+    plan_md.write_text(guide.to_markdown(cfg.site_url, score, steps))
+    guide.save_progress(cfg.site_url, steps)
+    blocked = [b["user_agent"] for b in bots if b["role"] == "answers" and b["blocked_paths"] != "none"]
+    _print({"site": cfg.site_url, "health_score": score, "pages_checked": len(pages), "issues": len(rows),
+            "top_steps": [{k: s[k] for k in ("number", "step", "why", "skill")} for s in steps[:6]],
+            "schema_avg_score": round(sum(r["score"] for r in schema_rows) / len(schema_rows)) if schema_rows else None,
+            "ai_readiness_home": ai["score"], "ai_answer_bots_blocked": blocked, "plan": str(plan_md), **out})
+    return 0
+
+
+def cmd_progress(args) -> int:
+    from . import guide
+    if args.done:
+        guide.mark_done(args.done)
+    _print({"next_step": guide.next_step()})
+    return 0
+
+
+def cmd_competitors(args) -> int:
+    from . import competitors
+    from .google_api import pagespeed
+    cfg = _cfg(args)
+    sites = [cfg.site_url] + [c if c.startswith("http") else f"https://{c}/" for c in (args.competitor or cfg.competitors)][:5]
+    profiles = {}
+    for site in sites:
+        try:
+            pages, _, facts = _crawl_site(site, args.max_pages, delay=0.5)
+            if not args.no_psi:
+                try:
+                    facts.update(pagespeed(site))
+                except Exception as exc:
+                    print(f"PageSpeed skipped for {site}: {exc}", file=sys.stderr)
+            profiles[competitors.domain(site)] = competitors.site_profile(pages, facts)
+        except Exception as exc:
+            print(f"Skipped {site}: {exc}", file=sys.stderr)
+    you = competitors.domain(cfg.site_url)
+    rep = Report("Competitor audit", cfg.site_url)
+    rep.add("Side by side", competitors.compare_profiles(profiles, you),
+            note=f"On-page, technical, schema and speed from a sample of up to {args.max_pages} pages per site.")
+    if args.serp:
+        serp = [{"keyword": r["keyword"], "url": r["url"], "position": int(r["position"])} for r in _read_csv(args.serp)]
+        rep.add("Search visibility", competitors.serp_visibility(serp, list(profiles)))
+        rep.add("Keyword overlap", competitors.keyword_overlap(serp, you, [d for d in profiles if d != you]))
+    if args.ai_tracker:
+        rep.add("AI citations", competitors.ai_citation_share(_read_csv(args.ai_tracker), list(profiles)))
+    _print({"sites": list(profiles), **publish(rep, cfg, "competitor-audit", prefix="Comp ")})
+    return 0
+
+
+def cmd_content_gap(args) -> int:
+    from . import content_gap
+    cfg = _cfg(args)
+    ours, _, _ = _crawl_site(cfg.site_url, args.max_pages)
+    unserved = []
+    if not args.no_google and cfg.gsc_property:
+        end = date.today() - timedelta(days=3)
+        rows = _client().gsc_query(cfg.gsc_property, end - timedelta(days=89), end, ["query", "page"])
+        unserved = content_gap.unserved_queries(rows, ours)
+    comps = {}
+    for c in (args.competitor or cfg.competitors)[:5]:
+        root = c if c.startswith("http") else f"https://{c}/"
+        try:
+            comps[root], _, _ = _crawl_site(root, args.max_pages, delay=0.5)
+        except Exception as exc:
+            print(f"Skipped {c}: {exc}", file=sys.stderr)
+    gaps = content_gap.competitor_gaps(ours, comps) if comps else {"questions": [], "entities": [], "terms": []}
+    qs = [l.strip() for l in Path(args.questions).read_text().splitlines() if l.strip()] if args.questions else []
+    unanswered = content_gap.unanswered_questions(qs, ours) if qs else []
+    rep = Report("Content gaps", cfg.site_url)
+    rep.add("Priorities", content_gap.prioritise(unserved, gaps["questions"], unanswered))
+    rep.add("Search Console gaps", unserved).add("Competitor questions", gaps["questions"])
+    rep.add("Missing entities", gaps["entities"]).add("Missing topic terms", gaps["terms"]).add("Unanswered questions", unanswered)
+    _print({"search_console_gaps": len(unserved), "competitor_questions": len(gaps["questions"]),
+            "unanswered": sum(1 for q in unanswered if q["answered"] != "yes"), **publish(rep, cfg, "content-gap", prefix="Gap ")})
+    return 0
+
+
+def cmd_abtest(args) -> int:
+    from . import abtest
+    cfg = _cfg(args)
+    test_dir = Path(".seo-pilot/tests") / args.name
+    test_dir.mkdir(parents=True, exist_ok=True)
+    if args.action == "plan":
+        urls = [l.strip() for l in Path(args.pages).read_text().splitlines() if l.strip()]
+        clicks = {u: 0 for u in urls}
+        try:
+            end = date.today() - timedelta(days=3)
+            for r in _client().gsc_query(cfg.gsc_property, end - timedelta(days=27), end, ["page"]):
+                if r["page"] in clicks:
+                    clicks[r["page"]] = r["clicks"]
+        except Exception as exc:
+            print(f"Search Console skipped, groups not traffic-balanced: {exc}", file=sys.stderr)
+        groups = abtest.assign_groups([{"page": u, "clicks": c} for u, c in clicks.items()]) if args.design == "split" else \
+            [{"page": u, "clicks": c, "group": "variant"} for u, c in clicks.items()]
+        (test_dir / "groups.json").write_text(json.dumps(groups, indent=2))
+        rep = Report(f"SEO test plan: {args.name}", cfg.site_url).add("Groups", groups, note=(
+            "Change ONLY the variant pages, all on the same day, then record the date with: abtest start"))
+        _print({"groups": str(test_dir / "groups.json"), **publish(rep, cfg, f"abtest-{args.name}-plan", prefix=f"Test {args.name[:10]} ")})
+        return 0
+    if args.action == "start":
+        (test_dir / "change_date.txt").write_text(args.date or date.today().isoformat())
+        _print({"test": args.name, "change_date": (test_dir / "change_date.txt").read_text(), "check_back_after_days": abtest.MIN_DAYS})
+        return 0
+    groups = json.loads((test_dir / "groups.json").read_text())
+    change = date.fromisoformat((test_dir / "change_date.txt").read_text().strip())
+    end = date.today() - timedelta(days=3)
+    pages = {g["page"] for g in groups}
+    rows = [r for r in _client().gsc_query(cfg.gsc_property, change - timedelta(days=56), end, ["date", "page"]) if r["page"] in pages]
+    has_control = any(g["group"] == "control" for g in groups)
+    res = abtest.analyze(rows, groups if has_control else None, change, metric=args.metric)
+    rep = Report(f"SEO test result: {args.name}", cfg.site_url)
+    rep.add("Result", [{k: v for k, v in res.items() if k not in ("daily", "warnings")}], note=" ".join(res["warnings"]))
+    rep.add("Daily", res.get("daily", []))
+    _print({k: v for k, v in res.items() if k != "daily"} | publish(rep, cfg, f"abtest-{args.name}-result", prefix=f"Test {args.name[:10]} "))
+    return 0
+
+
 def cmd_indexnow(args) -> int:
     from . import bing
     cfg = _cfg(args)
@@ -419,7 +578,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("setup"); s.add_argument("--site"); s.add_argument("--profile"); s.set_defaults(fn=cmd_setup)
     s = sub.add_parser("report"); s.add_argument("kind", choices=["weekly", "monthly"]); s.add_argument("--date"); s.set_defaults(fn=cmd_report)
     s = sub.add_parser("audit"); s.add_argument("--max-pages", type=int, default=500); s.add_argument("--psi-pages", type=int, default=5)
-    s.add_argument("--render-check", type=int, default=0); s.add_argument("--no-google", action="store_true"); s.set_defaults(fn=cmd_audit)
+    s.add_argument("--render-check", type=int, default=0); s.add_argument("--no-google", action="store_true")
+    s.add_argument("--skip-link-check", action="store_true", help="skip checking images and outbound links"); s.set_defaults(fn=cmd_audit)
     s = sub.add_parser("schema"); s.add_argument("--url", action="append"); s.set_defaults(fn=cmd_schema)
     s = sub.add_parser("cannibalization"); s.add_argument("--min-impressions", type=int, default=100); s.set_defaults(fn=cmd_cannibalization)
     s = sub.add_parser("keywords"); s.add_argument("--input"); s.add_argument("--serp", type=int, default=0)
@@ -440,6 +600,20 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("feedback"); s.add_argument("kind", choices=["feature", "bug", "update", "skill"])
     s.add_argument("--title", required=True); s.add_argument("--summary", required=True); s.add_argument("--details")
     s.set_defaults(fn=cmd_feedback)
+    s = sub.add_parser("quickcheck", help="audit any URL with no setup and get a step-by-step plan")
+    s.add_argument("url"); s.add_argument("--max-pages", type=int, default=100); s.add_argument("--out", default="reports")
+    s.set_defaults(fn=cmd_quickcheck)
+    s = sub.add_parser("progress"); s.add_argument("--done", help="mark a step done by its name"); s.set_defaults(fn=cmd_progress)
+    s = sub.add_parser("competitors"); s.add_argument("--competitor", action="append"); s.add_argument("--max-pages", type=int, default=100)
+    s.add_argument("--serp", help="CSV keyword,url,position"); s.add_argument("--ai-tracker", help="filled prompt tracker CSV")
+    s.add_argument("--no-psi", action="store_true"); s.set_defaults(fn=cmd_competitors)
+    s = sub.add_parser("content-gap"); s.add_argument("--competitor", action="append"); s.add_argument("--max-pages", type=int, default=150)
+    s.add_argument("--questions", help="text file, one People Also Ask / customer question per line")
+    s.add_argument("--no-google", action="store_true"); s.set_defaults(fn=cmd_content_gap)
+    s = sub.add_parser("abtest"); s.add_argument("action", choices=["plan", "start", "analyze"]); s.add_argument("--name", required=True)
+    s.add_argument("--pages", help="text file of page URLs (plan)"); s.add_argument("--design", choices=["split", "time"], default="split")
+    s.add_argument("--date", help="change date YYYY-MM-DD (start)"); s.add_argument("--metric", choices=["clicks", "impressions"], default="clicks")
+    s.set_defaults(fn=cmd_abtest)
     s = sub.add_parser("indexnow"); s.add_argument("urls", nargs="+"); s.set_defaults(fn=cmd_indexnow)
     return p
 

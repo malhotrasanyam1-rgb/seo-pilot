@@ -5,6 +5,13 @@ description: Find decaying or outdated pages from 16 months of Search Console da
 
 # Content refresh
 
+## In plain words
+- **Why:** this skill finds pages that are losing traffic or are out of date and rewrites them to win it back.
+- **When:** monthly, after the monthly report.
+- **How to run:** say "Which pages should I refresh?" or run `seo-pilot refresh` (needs Search Console).
+- **What you get:** a list of decaying pages with clicks lost and the likely cause, then a rewritten page for each one you pick.
+- **What to look at next:** pages where rankings fell: refresh those first; pages where demand fell may just be seasonal.
+
 ## When to use
 - Pages that once earned clicks are losing them, or content is visibly out of date.
 - Monthly, after the monthly report.

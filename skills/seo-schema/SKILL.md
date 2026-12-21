@@ -5,6 +5,13 @@ description: Check structured data (JSON-LD) quality per page type and produce c
 
 # Schema quality
 
+## In plain words
+- **Why:** this skill checks the hidden structured data (schema) that tells Google what your business and pages are, and gives you corrected code to paste.
+- **When:** after the audit, when adding new page types, and when Search Console reports schema errors.
+- **How to run:** say "Check my schema on these pages: ..." or run `seo-pilot schema --url <page>`.
+- **What you get:** a score per page with what's wrong, and ready-to-paste JSON-LD code.
+- **What to look at next:** pages scoring under 70; fill in any TODO values, paste the code, then test it in Google's Rich Results Test.
+
 ## When to use
 - The user asks about schema, rich results or structured data errors.
 - After `seo-audit` shows low schema scores, or before publishing a new page.

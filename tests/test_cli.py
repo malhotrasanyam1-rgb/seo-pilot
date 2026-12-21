@@ -7,7 +7,7 @@ def test_parser_has_all_commands():
     p = build_parser()
     cmds = p._subparsers._group_actions[0].choices.keys()
     for c in ("doctor", "setup", "report", "audit", "schema", "cannibalization", "keywords", "guardrails",
-              "internal-links", "topical", "ai-search", "feedback", "external-links", "refresh", "monitor", "scheduled", "indexnow"):
+              "internal-links", "topical", "ai-search", "feedback", "quickcheck", "progress", "competitors", "content-gap", "abtest", "external-links", "refresh", "monitor", "scheduled", "indexnow"):
         assert c in cmds
 
 

@@ -5,6 +5,13 @@ description: External links and backlinks. Audits outbound links (broken, spammy
 
 # External links and backlinks
 
+## In plain words
+- **Why:** this skill checks links from your site to others (broken, spammy, missing labels) and helps you earn good links from other sites honestly.
+- **When:** every 1-3 months.
+- **How to run:** say "Check my backlinks and outbound links" or run `seo-pilot external-links`.
+- **What you get:** an outbound link audit, your backlink profile (free Bing data), and an outreach tracker sheet.
+- **What to look at next:** fix broken and spammy outbound links first; then work the outreach tracker a few prospects a week.
+
 ## When to use
 - Checking outbound link hygiene, reviewing the backlink profile, or planning link building.
 

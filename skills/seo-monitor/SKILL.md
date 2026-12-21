@@ -5,6 +5,13 @@ description: Weekly monitoring and alerts. Detects ranking drops, deindexed page
 
 # Monitor and alerts
 
+## In plain words
+- **Why:** this skill watches your site every week and warns you when something breaks: ranking drops, pages dropped from Google, new errors, lost links, slower pages, broken schema.
+- **When:** automatically every Monday once scheduled; or after any big site change.
+- **How to run:** say "Check for SEO problems" or run `seo-pilot monitor`. The first run saves a baseline.
+- **What you get:** an Alerts tab (and an email if set up) with severity, page and what to do.
+- **What to look at next:** critical alerts first (deindexed pages, server errors) the same day; high ones this week.
+
 ## When to use
 - Every Monday via the schedule (`seo-pilot scheduled` runs the weekly report and then this).
 - On demand after a deploy or migration.

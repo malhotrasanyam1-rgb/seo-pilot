@@ -5,6 +5,13 @@ description: Share feedback with the seo-pilot maintainers. Turns a missing feat
 
 # Feedback and updates
 
+## In plain words
+- **Why:** this skill lets anyone ask for a missing feature or report a new Google update, so seo-pilot keeps improving.
+- **When:** whenever seo-pilot can't do something you need, something breaks, or Google changes something.
+- **How to run:** say "seo-pilot should also do X" or run `seo-pilot feedback feature --title "..." --summary "..."`.
+- **What you get:** a prefilled GitHub issue link; you check it and press Submit.
+- **What to look at next:** nothing else: the maintainers see it in the repo's Issues.
+
 seo-pilot improves from what its users need. This skill drafts a clear issue; the user reviews and submits it.
 
 ## When to use

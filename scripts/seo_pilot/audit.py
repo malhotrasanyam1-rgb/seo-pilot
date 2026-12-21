@@ -40,6 +40,21 @@ RULES: dict[str, tuple[int, int, str, str]] = {
     "cwv_poor": (3, 4, "Core Web Vitals poor", "Fix the failing metric (LCP image/fonts, INP long tasks, CLS reserved space)."),
     "not_indexed": (5, 2, "Indexable page not indexed by Google", "Check URL Inspection, improve internal links and uniqueness, then request indexing."),
     "hreflang_missing_return": (2, 2, "Hreflang without return link", "Each alternate must link back with a matching hreflang."),
+    "robots_missing": (2, 1, "No robots.txt", "Add /robots.txt (it can allow everything) with a Sitemap: line."),
+    "robots_blocks_all": (5, 1, "robots.txt blocks the whole site", "Remove 'Disallow: /' for User-agent: * unless the site must stay private."),
+    "robots_no_sitemap": (1, 1, "robots.txt does not list the sitemap", "Add 'Sitemap: https://yoursite/sitemap.xml' to robots.txt."),
+    "sitemap_missing": (3, 1, "No XML sitemap found", "Create an XML sitemap (most CMSs/SEO plugins do this) and submit it in Search Console and Bing."),
+    "sitemap_error": (3, 1, "Sitemap error", "Fix the sitemap URL or its XML so search engines can read it."),
+    "sitemap_bad_url": (3, 1, "Sitemap lists a URL that is not a live, indexable page", "List only final 200, indexable, self-canonical URLs in the sitemap."),
+    "not_in_sitemap": (2, 1, "Indexable page missing from the sitemap", "Add it to the sitemap (check your SEO plugin's settings for that content type)."),
+    "viewport_missing": (4, 1, "No mobile viewport tag", "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">; Google indexes the mobile version."),
+    "mixed_content": (3, 1, "Insecure (http) resources on an https page", "Load images, scripts and styles over https."),
+    "broken_image": (2, 1, "Broken image", "Fix the image URL or remove the image."),
+    "broken_outbound": (2, 1, "Broken outbound link", "Replace with a live source or remove the link."),
+    "spam_outbound": (4, 1, "Links to spammy sites (often from spam comments or a hack)", "Delete the links/comments, close or moderate comments, and check the site for hacked content."),
+    "title_short": (1, 1, "Title under 30 characters", "Use a fuller, descriptive title (30-60 characters)."),
+    "meta_length": (1, 1, "Meta description outside 70-160 characters", "Rewrite to roughly 140-160 characters."),
+    "heading_skip": (1, 1, "Heading levels skipped (e.g. H2 to H4)", "Use headings in order: H1, then H2, then H3."),
 }
 
 
@@ -107,6 +122,17 @@ def run_checks(pages: dict[str, Page], sitemap: list[str] | None = None, money_p
             titles[p.title.lower()].append(url)
             if len(p.title) > 60:
                 issues.append(Issue("title_long", url, f"{len(p.title)} chars"))
+            elif len(p.title) < 30:
+                issues.append(Issue("title_short", url, f"{len(p.title)} chars"))
+        if p.meta_description and not 70 <= len(p.meta_description) <= 160:
+            issues.append(Issue("meta_length", url, f"{len(p.meta_description)} chars"))
+        if not p.viewport:
+            issues.append(Issue("viewport_missing", url))
+        if p.mixed_content:
+            issues.append(Issue("mixed_content", url, f"{p.mixed_content} resource(s)"))
+        levels = [int(t[1]) for t, _ in p.headings]
+        if any(b > a + 1 for a, b in zip(levels, levels[1:])):
+            issues.append(Issue("heading_skip", url))
         if not p.meta_description:
             issues.append(Issue("meta_missing", url))
         else:
@@ -147,6 +173,80 @@ def run_checks(pages: dict[str, Page], sitemap: list[str] | None = None, money_p
     for u in (set(known_urls or []) | sitemap) if crawl_complete else ():
         if u not in roots and not inbound.get(u):
             issues.append(Issue("orphan", u, "in sitemap/Search Console but not linked from crawled pages"))
+    return issues
+
+
+def site_checks(pages: dict[str, Page], sitemap: list[str], report: dict, crawl_complete: bool = True) -> list[Issue]:
+    """robots.txt and XML sitemap validity and coverage. `report` comes from crawler.sitemap_urls."""
+    from urllib import robotparser
+    issues: list[Issue] = []
+    root = next((u for u, p in pages.items() if p.depth == 0), next(iter(pages), ""))
+    if report.get("robots_status") != 200:
+        issues.append(Issue("robots_missing", root + "robots.txt", str(report.get("robots_status"))))
+    else:
+        rp = robotparser.RobotFileParser()
+        rp.parse(report.get("robots_txt", "").splitlines())
+        if root and not rp.can_fetch("Googlebot", root):
+            issues.append(Issue("robots_blocks_all", root + "robots.txt"))
+        if not report.get("robots_sitemaps"):
+            issues.append(Issue("robots_no_sitemap", root + "robots.txt"))
+    for err in report.get("errors", []):
+        issues.append(Issue("sitemap_error", err.rsplit(": ", 1)[0], err))
+    if not report.get("sitemaps") and not sitemap:
+        issues.append(Issue("sitemap_missing", root))
+        return issues
+    in_map = set(sitemap)
+    for u in in_map:
+        p = pages.get(u)
+        if not p or p.error:
+            continue
+        noindex = "noindex" in p.meta_robots or "noindex" in p.x_robots
+        foreign_canonical = bool(p.canonical) and p.canonical not in (u, p.final_url)
+        why = (f"status {p.status}" if p.status != 200 else "redirects" if p.redirect_chain else
+               "noindex" if noindex else f"canonical -> {p.canonical}" if foreign_canonical else "")
+        if why:
+            issues.append(Issue("sitemap_bad_url", u, why))
+    if crawl_complete:
+        for u, p in pages.items():
+            if u not in in_map and _indexable(p) and (not p.canonical or p.canonical == u) and p.depth != 99:
+                issues.append(Issue("not_in_sitemap", u))
+    return issues
+
+
+def resource_checks(pages: dict[str, Page], sess=None, max_images: int = 300, max_outbound: int = 300) -> list[Issue]:
+    """Check image URLs and outbound links for 4xx/5xx (HEAD, falling back to GET)."""
+    from urllib.parse import urljoin
+    from . import net
+    sess = sess or net.session()
+    issues: list[Issue] = []
+
+    def status(url: str):
+        try:
+            r = sess.head(url, allow_redirects=True, timeout=15)
+            if r.status_code in (403, 405, 501):
+                r = sess.get(url, allow_redirects=True, timeout=15, stream=True)
+            return r.status_code
+        except Exception as exc:
+            return f"error: {type(exc).__name__}"
+
+    imgs: dict[str, str] = {}
+    outs: dict[str, str] = {}
+    for u, p in pages.items():
+        for src, _ in p.images:
+            if src and not src.startswith("data:"):
+                imgs.setdefault(urljoin(p.final_url or u, src), u)
+        for href, _, _ in p.external_links:
+            outs.setdefault(href, u)
+    from .external_links import spam_reason
+    for target, src in outs.items():
+        if (why := spam_reason(target)):
+            issues.append(Issue("spam_outbound", src, f"{target} ({why})"))
+    for group, rule, limit in ((imgs, "broken_image", max_images), (outs, "broken_outbound", max_outbound)):
+        for target, src in list(group.items())[:limit]:
+            st = status(target)
+            # Only a real HTTP error counts as broken. Connection/proxy errors mean "could not check".
+            if isinstance(st, int) and st >= 400 and st not in (401, 403, 429):
+                issues.append(Issue(rule, src, f"{target} ({st})"))
     return issues
 
 

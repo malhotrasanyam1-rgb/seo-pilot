@@ -5,6 +5,13 @@ description: Weekly and monthly SEO performance reports from Search Console and 
 
 # Reports
 
+## In plain words
+- **Why:** this skill shows how your site is doing in Google every week and month: clicks, searches, top pages, what went up or down, and visits from AI assistants.
+- **When:** automatically every Monday (weekly) and on the 1st (monthly) once scheduled; or any time you ask.
+- **How to run:** say "Give me my weekly report" or run `seo-pilot report weekly` (or `monthly`).
+- **What you get:** Summary, Queries, Pages, Gainers-Losers, New-Lost Keywords, GA4 and AI traffic tabs in Sheets and Excel, plus a short written summary.
+- **What to look at next:** the Summary (is the trend up or down vs last period and last year?) and the biggest losers (fix those first with the suggested skill).
+
 Weekly runs every **Monday** (last full Monday-Sunday week). Monthly runs on the **1st** (last full calendar month).
 Both compare with the previous period and the same period last year.
 

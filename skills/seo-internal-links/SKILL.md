@@ -5,6 +5,13 @@ description: Internal link suggestions driven by Search Console. Finds pages ran
 
 # Internal linking
 
+## In plain words
+- **Why:** this skill adds links between your own pages to help pages that are close to page one (positions 5-20) move up, and rescues pages nobody links to.
+- **When:** monthly, and after publishing new content.
+- **How to run:** say "Suggest internal links" or run `seo-pilot internal-links` (needs Search Console).
+- **What you get:** a list of source page, target page, anchor text and the exact sentence to link, plus orphan pages.
+- **What to look at next:** approve the suggestions you like (mark approved = yes); Claude adds only approved links.
+
 ## When to use
 - Pages sit on positions 5-20 (striking distance) and need a push.
 - After the audit finds orphans or deep pages, or after publishing a new article.

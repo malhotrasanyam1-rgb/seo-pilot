@@ -5,6 +5,13 @@ description: Get cited by AI search. Checks whether AI crawlers can reach the si
 
 # AI search visibility
 
+## In plain words
+- **Why:** this skill makes sure AI assistants (Google AI Overviews and AI Mode, ChatGPT, Perplexity, Claude, Copilot) can read your pages and are likely to quote them.
+- **When:** after the first audit, then every 1-3 months.
+- **How to run:** say "Can AI assistants cite my site?" or run `seo-pilot ai-search --prompts prompts.txt`.
+- **What you get:** which AI crawlers can reach you, a readiness score per page with fixes, and a prompt tracker to fill monthly.
+- **What to look at next:** any blocked answer crawler (unblock it if you want citations) and pages scoring under 70.
+
 Read `references/ai-search.md` first (dated guidance and crawler list). It separates Google's official statements from general practice.
 
 ## When to use

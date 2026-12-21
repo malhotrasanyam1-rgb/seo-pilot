@@ -81,3 +81,49 @@ def test_unresolvable_host_allowed_only_behind_proxy(monkeypatch):
         net.check_public_url("https://no-such-host.invalid/")
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy:3128")
     net.check_public_url("https://no-such-host.invalid/")
+
+
+def test_site_checks_robots_and_sitemap():
+    home = make_page(ROOT, HOME, depth=0)
+    noidx = make_page("https://example.com/n/", '<meta name="robots" content="noindex"><p>x</p>')
+    extra = make_page("https://example.com/extra/", '<link rel="canonical" href="https://example.com/extra/"><p>x</p>', depth=1)
+    pages = {ROOT: home, "https://example.com/n/": noidx, "https://example.com/extra/": extra}
+    rep = {"robots_status": 200, "robots_txt": "User-agent: *\nDisallow: /\n", "robots_sitemaps": [],
+           "sitemaps": ["https://example.com/sitemap.xml"], "errors": ["https://example.com/s2.xml: HTTP 404"]}
+    rules = {i.rule: i for i in audit.site_checks(pages, [ROOT, "https://example.com/n/"], rep)}
+    assert {"robots_blocks_all", "robots_no_sitemap", "sitemap_error", "sitemap_bad_url", "not_in_sitemap"} <= set(rules)
+    assert rules["sitemap_bad_url"].detail == "noindex" and rules["not_in_sitemap"].url == "https://example.com/extra/"
+    none = audit.site_checks(pages, [], {"robots_status": 404, "sitemaps": [], "errors": []})
+    assert {"robots_missing", "sitemap_missing"} <= {i.rule for i in none}
+
+
+def test_onpage_extras():
+    html = '<html><head><title>Short</title><meta name="description" content="tiny"></head><body><h1>A</h1><h3>skip</h3>' \
+           '<img src="http://x.com/a.png" alt="a"></body></html>'
+    p = make_page("https://example.com/p/", html)
+    rules = {i.rule for i in audit.run_checks({"https://example.com/p/": p})}
+    assert {"viewport_missing", "title_short", "meta_length", "heading_skip", "mixed_content"} <= rules
+
+
+def test_resource_checks():
+    p = make_page("https://example.com/p/", '<img src="/ok.png" alt=""><img src="/gone.png" alt=""><a href="https://dead.org/">d</a>')
+
+    class R:
+        def __init__(self, c): self.status_code = c
+
+    class S:
+        def head(self, url, **k): return R(404 if ("gone" in url or "dead" in url) else 200)
+        def get(self, url, **k): return self.head(url)
+    found = {(i.rule, i.detail.split(" ")[0]) for i in audit.resource_checks({p.url: p}, sess=S())}
+    assert found == {("broken_image", "https://example.com/gone.png"), ("broken_outbound", "https://dead.org/")}
+
+    class Down(S):
+        def head(self, url, **k): raise ConnectionError("proxy")
+    spam = make_page("https://example.com/s/", '<a href="https://jogar-fortune-ox.com/">x</a><a href="https://unreachable.org/">y</a>')
+    rules = [i.rule for i in audit.resource_checks({spam.url: spam}, sess=Down())]
+    assert rules == ["spam_outbound"]   # unreachable is "not checked", never "broken"
+
+
+def test_main_content_picks_largest_block():
+    html = "<body><article><p>teaser</p></article><div class='entry-content'>" + "word " * 400 + "</div></body>"
+    assert make_page("https://example.com/x/", html).word_count >= 400

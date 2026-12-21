@@ -5,6 +5,13 @@ description: Set up seo-pilot for a website. Connect Search Console, GA4 and Goo
 
 # Setup
 
+## In plain words
+- **Why:** this skill connects your free Google data (Search Console, GA4, a Google Sheet) and records the basics about your business, so every other skill can use real numbers and write in your voice.
+- **When:** once, at the start (about 15-20 minutes), and again if your site, money pages or competitors change.
+- **How to run:** say "Set up seo-pilot for mysite.com". Claude checks your connections with `seo-pilot doctor`, asks a few questions, then runs `seo-pilot setup`.
+- **What you get:** a config file (no passwords in it) and a **Site Profile** tab in your Sheet and Excel.
+- **What to look at next:** run `seo-pilot doctor` until everything says ok, then turn on reports (`seo-report`) or run your first audit (`seo-audit`).
+
 Creates `seo-pilot.config.json` (no secrets in it, ever) and a **Site Profile** tab in Google Sheets and Excel.
 Every other skill reads this config.
 

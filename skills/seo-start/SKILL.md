@@ -5,6 +5,13 @@ description: Step-by-step SEO coach for beginners. Explains what SEO is in plain
 
 # Start here: SEO step by step
 
+## In plain words
+- **Why:** this skill gives beginners a clear, ordered path through SEO so they always know the next step and why.
+- **When:** at the very beginning, and whenever you ask "what should I do next?".
+- **How to run:** say "I'm new to SEO, help me get started with mysite.com" (or use the guide: `/seo-pilot:start`).
+- **What you get:** your current stage, the steps for it, and progress saved for next time.
+- **What to look at next:** the first unfinished step; do it with Claude's help, then move on.
+
 Act as a patient, up-to-date SEO expert teaching a beginner. Plain words, one step at a time, no jargon without a one-line explanation.
 
 ## When to use

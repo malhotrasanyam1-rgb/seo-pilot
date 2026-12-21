@@ -9,7 +9,8 @@ from . import net
 from .crawler import Page
 
 SPAM_TLDS = {"xyz", "top", "click", "loan", "work", "gq", "cf", "tk", "ml", "ga", "buzz", "rest", "cam", "monster"}
-SPAM_WORDS = re.compile(r"(casino|viagra|cialis|payday|porn|xxx|escort|replica|crack|keygen|essay-?writ|betting|slot)", re.I)
+SPAM_WORDS = re.compile(r"(casino|viagra|cialis|payday|porn|xxx|escort|replica|crack|keygen|essay-?writ|betting|slots?\b|"
+                        r"fortune-?(tiger|ox|rabbit|dragon)|aviator-game|tigrinho|bet[a-z]*andreas|jogar-)", re.I)
 AFFILIATE = re.compile(r"([?&](ref|aff|affiliate|tag|aff_id|partner)=|/go/|/recommends/|amzn\.to|shareasale|awin1|impact\.com|clickbank)", re.I)
 UGC_AREAS = re.compile(r"/(comments?|forum|community|reviews?)/", re.I)
 

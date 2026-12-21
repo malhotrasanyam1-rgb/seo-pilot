@@ -5,6 +5,13 @@ description: Find keyword cannibalization in Search Console data, pick the winne
 
 # Cannibalization
 
+## In plain words
+- **Why:** this skill finds searches where two or more of your own pages compete, so neither ranks well, and tells you which page should win and what to do with the other.
+- **When:** monthly, or when a page's ranking keeps jumping between URLs.
+- **How to run:** say "Are any of my pages competing?" or run `seo-pilot cannibalization` (needs Search Console).
+- **What you get:** a list of conflicts with the winner page and the fix (merge, redirect, canonical or re-angle), grouped by page pair.
+- **What to look at next:** the By page pair tab: fix the top 3 pairs, then check again next month.
+
 ## Rule
 Last **90 days** of Search Console query + page data. A query is flagged when:
 1. it has **100+ impressions**, and

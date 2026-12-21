@@ -26,3 +26,10 @@ jobs:
             head -1 "$f" | grep -q '^---$' || { echo "$f missing frontmatter"; exit 1; }
             grep -q '^name: ' "$f" && grep -q '^description: ' "$f" || { echo "$f missing name/description"; exit 1; }
           done
+      - name: Every skill has the plain-words block and is in the skills guide
+        run: |
+          for f in skills/*/SKILL.md; do
+            grep -q '^## In plain words' "$f" || { echo "$f missing 'In plain words'"; exit 1; }
+            n=$(basename "$(dirname "$f")")
+            grep -q "\`$n\`" docs/skills-guide.md || { echo "$n missing from docs/skills-guide.md"; exit 1; }
+          done

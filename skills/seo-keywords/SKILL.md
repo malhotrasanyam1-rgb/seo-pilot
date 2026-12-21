@@ -5,6 +5,13 @@ description: Keyword research and clustering by SERP overlap, meaning and search
 
 # Keywords and clustering
 
+## In plain words
+- **Why:** this skill groups the searches people make into topics so each page targets one clear topic and you know which topics matter most.
+- **When:** when planning content, and every quarter.
+- **How to run:** say "Group my keywords" (uses your Search Console searches) or give a CSV: `seo-pilot keywords --input keywords.csv`.
+- **What you get:** a Clusters sheet: main keyword, search intent, the page that should target it (or NEW PAGE), and a priority score.
+- **What to look at next:** the top 10 clusters by priority: improve the target page or create the NEW PAGE ones with `seo-write`.
+
 ## How clustering works
 1. **Intent** per keyword: transactional, commercial, informational, navigational (rules + brand terms). Keywords with different explicit intents never share a cluster (commercial and transactional may).
 2. **SERP overlap** (when SERP data exists): two keywords join when their Google top 10 share **4+ URLs**. When both have SERP data, Google's view decides.

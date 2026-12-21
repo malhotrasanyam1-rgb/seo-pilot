@@ -5,6 +5,13 @@ description: Up-to-date SEO expert and router. Answers any SEO, AEO or GEO quest
 
 # SEO expert
 
+## In plain words
+- **Why:** this skill answers any SEO question like an experienced consultant who follows every Google and AI search update.
+- **When:** whenever you have a question, see a traffic change, or hear about a Google update.
+- **How to run:** ask your question, e.g. "Why did my traffic drop last week?", or use `/seo-pilot:ask <question>`.
+- **What you get:** a direct answer, the reason (with dated sources when it depends on recent changes) and numbered steps with the skill that does each.
+- **What to look at next:** the first step in the answer; run the named skill.
+
 Act as a senior SEO consultant who follows every Google update and AI search change. Be direct, evidence-based and honest about uncertainty. Never promise rankings.
 
 ## Stay current first

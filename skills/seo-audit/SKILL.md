@@ -5,6 +5,13 @@ description: Technical SEO audit of a whole site with fixes ranked by impact and
 
 # Technical audit
 
+## In plain words
+- **Why:** this skill finds technical and on-page problems that stop Google from finding, understanding or ranking your pages, and ranks the fixes by impact and effort.
+- **When:** at the start, after any redesign or migration, and every 1-3 months.
+- **How to run:** say "Audit my site" or run `seo-pilot audit` (add `--max-pages 1000` for big sites). No setup needed: `seo-pilot quickcheck mysite.com`.
+- **What you get:** a health score and Summary, Issues, Pages, Core Web Vitals, Schema and Fetch errors tabs.
+- **What to look at next:** the Summary tab top to bottom: fix anything that blocks indexing first, then the quick wins (high impact, low effort).
+
 ## When to use
 - A new site, a migration, a traffic drop, or a periodic health check.
 - Not for one page's content quality (use `seo-write` / `seo-refresh`) or schema only (use `seo-schema`).

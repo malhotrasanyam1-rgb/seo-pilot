@@ -46,6 +46,8 @@ class Page:
     jsonld_errors: list[str] = field(default_factory=list)
     hreflang: list[tuple[str, str]] = field(default_factory=list)
     lang: str = ""
+    viewport: str = ""
+    mixed_content: int = 0
     content_hash: str = ""
     elapsed_ms: int = 0
     error: str = ""
@@ -69,6 +71,11 @@ def parse(page: Page, html: str, root: str) -> Page:
     soup = BeautifulSoup(html, "lxml")
     base = page.final_url or page.url
     page.lang = (soup.html.get("lang", "") if soup.html else "") or ""
+    vp = soup.find("meta", attrs={"name": re.compile("^viewport$", re.I)})
+    page.viewport = (vp.get("content") or "") if vp else ""
+    if base.startswith("https://"):
+        page.mixed_content = len([t for t in soup.find_all(["img", "script", "iframe", "link"], src=True) if t["src"].startswith("http://")]) + \
+            len([t for t in soup.find_all("link", href=True) if "stylesheet" in (t.get("rel") or []) and t["href"].startswith("http://")])
     page.title = (soup.title.string or "").strip() if soup.title and soup.title.string else ""
     md = soup.find("meta", attrs={"name": re.compile("^description$", re.I)})
     page.meta_description = (md.get("content") or "").strip() if md else ""
@@ -104,7 +111,8 @@ def parse(page: Page, html: str, root: str) -> Page:
         (page.internal_links if same_site(absolute, root) else page.external_links).append(entry)
     for t in soup(["script", "style", "noscript", "template"]):
         t.decompose()
-    main = soup.find("main") or soup.find("article") or soup.body or soup
+    candidates = soup.find_all(["main", "article"]) + soup.select(".entry-content, .post-content, #content, [role=main]")
+    main = max(candidates, key=lambda t: len(t.get_text(" ", strip=True)), default=None) or soup.body or soup
     page.text = re.sub(r"\s+", " ", main.get_text(" ", strip=True))
     page.word_count = len(page.text.split())
     page.content_hash = hashlib.sha1(page.text.lower().encode()).hexdigest()
@@ -132,14 +140,24 @@ def fetch_page(url: str, root: str, sess=None, guard: bool = True) -> tuple[Page
     return page, html
 
 
-def sitemap_urls(root: str, sess=None, limit: int = 50000, guard: bool = True) -> list[str]:
+def sitemap_urls(root: str, sess=None, limit: int = 50000, guard: bool = True, report: dict | None = None) -> list[str]:
+    """All <loc> URLs from robots.txt sitemaps and /sitemap.xml. `report` (optional dict) receives
+    sitemaps found, errors and robots.txt facts for the audit."""
     seen, urls = set(), []
+    report = report if report is not None else {}
+    report.setdefault("sitemaps", [])
+    report.setdefault("errors", [])
     queue = deque([urljoin(root, "/sitemap.xml"), urljoin(root, "/sitemap_index.xml")])
     try:
-        robots = net.get(urljoin(root, "/robots.txt"), sess=sess, guard=guard).text
-        queue.extendleft(m.strip() for m in re.findall(r"(?im)^sitemap:\s*(\S+)", robots))
-    except Exception:
-        pass
+        rr = net.get(urljoin(root, "/robots.txt"), sess=sess, guard=guard)
+        report["robots_status"] = rr.status_code
+        robots = rr.text if rr.status_code == 200 else ""
+        report["robots_txt"] = robots
+        declared = [m.strip() for m in re.findall(r"(?im)^sitemap:\s*(\S+)", robots)]
+        report["robots_sitemaps"] = declared
+        queue.extendleft(declared)
+    except Exception as exc:
+        report["robots_status"] = f"error: {type(exc).__name__}"
     while queue and len(urls) < limit:
         sm = queue.popleft()
         if sm in seen:
@@ -150,8 +168,14 @@ def sitemap_urls(root: str, sess=None, limit: int = 50000, guard: bool = True) -
         except Exception:
             continue
         if resp.status_code != 200:
+            if sm not in (urljoin(root, "/sitemap.xml"), urljoin(root, "/sitemap_index.xml")) or resp.status_code >= 500:
+                report["errors"].append(f"{sm}: HTTP {resp.status_code}")
             continue
         soup = BeautifulSoup(resp.content, "xml")
+        if not soup.find(["urlset", "sitemapindex"]):
+            report["errors"].append(f"{sm}: not a valid XML sitemap")
+            continue
+        report["sitemaps"].append(sm)
         if soup.find("sitemapindex"):
             queue.extend(loc.get_text(strip=True) for loc in soup.select("sitemap > loc"))
         else:

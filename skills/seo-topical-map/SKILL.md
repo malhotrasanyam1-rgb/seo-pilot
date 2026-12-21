@@ -5,6 +5,13 @@ description: Build a topical map of pillars and clusters, measure topical covera
 
 # Topical map
 
+## In plain words
+- **Why:** this skill shows which topics in your field you cover and which you're missing compared with competitors, so Google sees you as an authority.
+- **When:** after keyword clustering, and every quarter.
+- **How to run:** say "What topics am I missing?" or run `seo-pilot topical` after `seo-pilot keywords`.
+- **What you get:** coverage % for you and each competitor, the full map (pillars and clusters) and a Missing pages list.
+- **What to look at next:** the Missing pages tab: write the ones most competitors cover first.
+
 ## When to use
 - After `seo-keywords` has produced clusters (`.seo-pilot/clusters.json`).
 - Planning a content calendar or proving where competitors cover more ground.
