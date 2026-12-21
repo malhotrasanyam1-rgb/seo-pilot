@@ -364,6 +364,40 @@ def cmd_scheduled(args) -> int:
     return 0
 
 
+def cmd_ai_search(args) -> int:
+    from urllib.parse import urljoin
+    from . import ai_search, crawler, net
+    cfg = _cfg(args)
+    try:
+        robots = net.get(urljoin(cfg.site_url, "/robots.txt")).text
+    except Exception:
+        robots = ""
+    urls = args.url or ([cfg.site_url] + cfg.money_pages)[:10]
+    rep = Report("AI search readiness", cfg.site_url)
+    rep.add("AI bot access", ai_search.bot_access(robots, cfg.site_url, sorted({"/"} | {crawler.urlparse(u).path or "/" for u in urls})),
+            note="Answer crawlers must be allowed for an assistant to cite you. Training crawlers are your choice.")
+    page_rows, check_rows = [], []
+    for u in urls:
+        page, html = crawler.fetch_page(crawler.normalize(u), cfg.site_url)
+        r = ai_search.page_readiness(page, html)
+        page_rows.append({"url": u, "score": r["score"], "failed": "; ".join(c["check"] for c in r["checks"] if c["result"] == "FAIL")})
+        check_rows += [{"url": u, **c} for c in r["checks"]]
+    rep.add("Page readiness", page_rows).add("Readiness checks", check_rows)
+    prompts = [l.strip() for l in Path(args.prompts).read_text().splitlines() if l.strip()] if args.prompts else []
+    rep.add("Prompt tracker", ai_search.prompt_tracker_rows(prompts),
+            columns=["prompt", "assistant", "date_checked", "brand_mentioned", "cited_url", "competitors_cited", "notes"],
+            note="Check each prompt monthly in each assistant and record whether you are mentioned and cited.")
+    _print({"pages": page_rows, **publish(rep, cfg, "ai-search", prefix="AI ")})
+    return 0
+
+
+def cmd_feedback(args) -> int:
+    from . import feedback
+    body = feedback.issue_body(args.kind, args.summary, {"Details": args.details or ""})
+    print(json.dumps({"open_this_link_to_submit": feedback.issue_url(args.kind, args.title, body)}, indent=2))
+    return 0
+
+
 def cmd_indexnow(args) -> int:
     from . import bing
     cfg = _cfg(args)
@@ -396,6 +430,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("monitor"); s.add_argument("--pages", type=int, default=50); s.set_defaults(fn=cmd_monitor)
     s = sub.add_parser("scheduled"); s.add_argument("--date"); s.add_argument("--force", choices=["weekly", "monthly", "all"])
     s.add_argument("--pages", type=int, default=50); s.set_defaults(fn=cmd_scheduled)
+    s = sub.add_parser("ai-search"); s.add_argument("--url", action="append"); s.add_argument("--prompts")
+    s.set_defaults(fn=cmd_ai_search)
+    s = sub.add_parser("feedback"); s.add_argument("kind", choices=["feature", "bug", "update", "skill"])
+    s.add_argument("--title", required=True); s.add_argument("--summary", required=True); s.add_argument("--details")
+    s.set_defaults(fn=cmd_feedback)
     s = sub.add_parser("indexnow"); s.add_argument("urls", nargs="+"); s.set_defaults(fn=cmd_indexnow)
     return p
 

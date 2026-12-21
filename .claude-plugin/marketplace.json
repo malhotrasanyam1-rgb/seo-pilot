@@ -6,7 +6,7 @@
       "name": "seo-pilot",
       "source": "./",
       "description": "Free-data-first SEO toolkit for Claude Code with Google Sheets + Excel reporting.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

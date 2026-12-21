@@ -1,0 +1,31 @@
+name: New skill idea
+description: Propose a whole new skill (e.g. YouTube SEO, app store SEO, log-file analysis)
+title: "[Skill] "
+labels: ["new-skill"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Skill name
+      placeholder: seo-youtube
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When should it be used?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What should it do, step by step?
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: What the user gets (sheet tabs, files, fixes).
+  - type: textarea
+    id: data
+    attributes:
+      label: Data sources (free first)

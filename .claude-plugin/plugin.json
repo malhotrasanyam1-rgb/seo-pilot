@@ -1,7 +1,7 @@
 {
   "name": "seo-pilot",
-  "version": "0.1.0",
-  "description": "Free-data-first SEO for Claude Code: reports to Google Sheets + Excel, technical audit, schema quality, cannibalization, keyword clustering, topical maps, internal and external linking, a guarded article writer, content refresh and weekly alerts. Runs in the cloud.",
+  "version": "0.2.0",
+  "description": "Free-data-first SEO for Claude Code with a beginner coach and an up-to-date SEO expert: reports to Google Sheets + Excel, technical audit, schema quality, cannibalization, keyword clustering, topical maps, internal and external linking, a guarded article writer, content refresh and weekly alerts, AI search citation readiness. Runs in the cloud.",
   "author": { "name": "Rakshit", "url": "https://github.com/malhotrasanyam1-rgb" },
   "homepage": "https://github.com/malhotrasanyam1-rgb/seo-pilot",
   "repository": "https://github.com/malhotrasanyam1-rgb/seo-pilot",

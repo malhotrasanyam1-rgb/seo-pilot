@@ -1,0 +1,49 @@
+# Getting started: step by step
+
+No SEO experience needed. Follow the steps in order; each one says what to type to Claude.
+
+## Step 0. Install (2 minutes)
+In Claude Code (desktop, terminal or claude.ai/code):
+```
+/plugin marketplace add malhotrasanyam1-rgb/seo-pilot
+/plugin install seo-pilot@seo-pilot
+```
+
+## Step 1. Tell Claude about your site (10 minutes)
+Say: **"I'm new to SEO. Help me get started with https://mysite.com"**
+The `seo-start` skill asks a few questions (what you sell, to whom, where, your goal) and shows you only the first stage.
+
+## Step 2. Connect Google (15 minutes, once)
+Say: **"Set up seo-pilot"**. Claude walks you through [Google setup](google-setup.md):
+create a Google "robot" account, add it to Search Console, GA4 and a Google Sheet, and save its key as a secret.
+You never paste keys into the chat.
+
+## Step 3. Find and fix problems (30-60 minutes)
+- **"Audit my site"**: problems ranked by how much they matter and how hard they are to fix.
+- **"Check my schema"**: structured data per page, with corrected code to paste.
+- **"Can AI assistants cite my site?"**: checks ChatGPT, Perplexity, Copilot and Google AI access and page readiness.
+
+## Step 4. Know what people search (30 minutes)
+- **"Group my keywords"**: your Search Console searches grouped by topic and intent, each mapped to a page.
+- **"What pages am I missing?"**: a topical map vs your competitors.
+- **"Are any of my pages competing?"**: cannibalization check with fixes.
+
+## Step 5. Create the best answers (weekly)
+- **"Write an article for <keyword>. Here are the top 5 URLs: ..."**: researched, written and checked against every guardrail.
+- **"Which old pages should I refresh?"**: decaying pages and rewrites.
+
+## Step 6. Connect and earn trust (monthly)
+- **"Suggest internal links"**: exact sentences and anchors; added only after you approve.
+- **"Check my backlinks and outbound links"**: clean-up list and honest link-building prospects.
+
+## Step 7. Let it run by itself
+Turn on [scheduled runs](scheduling.md): a weekly report and alerts every Monday, a monthly report on the 1st.
+
+## Any time
+- **"What should I do next?"**: `seo-start` continues from where you left off.
+- **"Why did my traffic drop?"** or **"What changed in the latest Google update?"**: `seo-expert` checks the latest updates first.
+- **"seo-pilot can't do X"**: `seo-feedback` drafts a request to the maintainers.
+
+## Free or paid?
+Everything above works with free Google and Bing data. If you want keyword volumes for new topics, competitor backlinks
+or daily rank tracking, see the tool recommendations in [skills/seo-start/references/tools.md](../skills/seo-start/references/tools.md).

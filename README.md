@@ -1,7 +1,7 @@
 # seo-pilot
 
 **SEO for Claude Code, free data first, running in the cloud.**
-Twelve skills that turn Search Console, GA4 and your own site into ranked fixes, clean reports in
+Sixteen skills that turn Search Console, GA4 and your own site into ranked fixes, clean reports in
 **Google Sheets and Excel**, and articles that pass a full set of writing guardrails.
 
 [![tests](https://github.com/malhotrasanyam1-rgb/seo-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/malhotrasanyam1-rgb/seo-pilot/actions/workflows/ci.yml)
@@ -9,7 +9,25 @@ Twelve skills that turn Search Console, GA4 and your own site into ranked fixes,
 
 ---
 
+## New to SEO? Start here
+
+Install (below), then tell Claude: **"I'm new to SEO. Help me get started with https://mysite.com"**.
+The `seo-start` skill acts as your SEO coach and walks you through every step in order:
+**set up > fix the basics > learn what people search > create the best answers > connect and earn trust > measure > grow**.
+Full walkthrough: **[docs/getting-started.md](docs/getting-started.md)**.
+
 ## What it does
+
+**Guide and expert**
+
+| Skill | What you get |
+|---|---|
+| `seo-start` | A step-by-step SEO coach for beginners: where to start, what to do next, free path first, paid tools recommended only when they help |
+| `seo-expert` | An up-to-date SEO expert that knows the latest Google core and spam updates and AI search changes, diagnoses traffic drops and sends you to the right skill |
+| `seo-ai-search` | Get cited by AI: checks ChatGPT, Perplexity, Claude, Copilot and Google AI Overviews/AI Mode access, scores page readiness, tracks prompts |
+| `seo-feedback` | Missing a feature or spotted a new Google update? Turns it into a ready-to-submit request for this repo |
+
+**Do the work**
 
 | # | Skill | What you get |
 |---|---|---|
@@ -68,6 +86,13 @@ Free: Search Console, GA4, Sheets, PageSpeed Insights + CrUX, Bing Webmaster Too
 the built-in crawler and Claude's web search. Optional paid: DataForSEO with a spend cap.
 Details and limits: [docs/data-sources.md](docs/data-sources.md).
 
+## Staying current
+
+A dated [updates log](skills/seo-expert/references/google-updates.md) of Google core/spam updates and AI search changes
+backs the expert advice. A weekly GitHub Action opens an issue when Google lists a new ranking update, and anyone can
+report updates or request features through the [issue forms](https://github.com/malhotrasanyam1-rgb/seo-pilot/issues/new/choose).
+See [docs/keeping-current.md](docs/keeping-current.md).
+
 ## Writing guardrails
 
 The writer and refresh skills do not deliver until all of these pass (or a human input is clearly missing):
@@ -102,6 +127,8 @@ scripts/seo-pilot guardrails --article article.md --brief brief.json
 scripts/seo-pilot refresh
 scripts/seo-pilot monitor
 scripts/seo-pilot scheduled                   # what GitHub Actions runs
+scripts/seo-pilot ai-search [--prompts prompts.txt]
+scripts/seo-pilot feedback feature --title "..." --summary "..."
 scripts/seo-pilot indexnow https://example.com/updated-page/
 ```
 
@@ -109,13 +136,14 @@ scripts/seo-pilot indexnow https://example.com/updated-page/
 
 ```
 .claude-plugin/        plugin + marketplace manifests
-skills/<name>/         SKILL.md for each of the 12 skills, references/ loaded on demand
+skills/<name>/         SKILL.md for each of the 16 skills, references/ loaded on demand
 scripts/seo-pilot      launcher (creates a venv, runs the CLI)
 scripts/seo_pilot/     Python helpers: crawler, Google APIs, Sheets/Excel output, checks, guardrails
 tests/                 pytest suite (no network needed)
-docs/                  Google setup, scheduling, data sources
+docs/                  getting started, Google setup, scheduling, data sources, keeping current
 config/                example site config (no secrets)
-.github/workflows/     tests + scheduled weekly/monthly runs
+.github/workflows/     tests, scheduled weekly/monthly runs, algorithm watch
+.github/ISSUE_TEMPLATE/ feature, new skill, bug and algorithm-update forms
 ```
 
 ## Security
